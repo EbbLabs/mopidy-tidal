@@ -125,6 +125,10 @@ def _make_tidal_track(
         duration=duration or (100 + id),
         track_num=id,
         disc_num=id,
+        # Mopidy's models reject a date that isn't YYYY[-MM[-DD]], which an unset
+        # Mock attribute would turn into
+        release_date=None,
+        tidal_release_date=None,
     )
 
 
@@ -148,6 +152,9 @@ def _make_tidal_album(
     **kwargs,
 ):
     artist = artist or _make_tidal_artist(name="Album Artist", id=id + 1234)
+    # See _make_tidal_track: no release date unless a test sets one
+    kwargs.setdefault("release_date", None)
+    kwargs.setdefault("tidal_release_date", None)
     album = _make_mock(
         mock=Mock(spec=Album, name=next(album_counter)),
         name=name,
@@ -235,6 +242,7 @@ def tidal_albums(mocker):
         album.name = f"Album-{i}"
         album.artist = artist
         album.artists = [artist]
+        album.release_date = album.tidal_release_date = None
         album.tracks.return_value = [_make_tidal_track(i, artist, album)]
     return albums
 
