@@ -578,7 +578,7 @@ wheels = [
 
 [[package]]
 name = "mopidy-tidal"
-version = "0.3.14rc1"
+version = "0.3.14"
 source = { editable = "." }
 dependencies = [
     { name = "mopidy" },
@@ -611,7 +611,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "mopidy", specifier = ">=3.0" },
-    { name = "tidalapi", specifier = ">=0.8.11" },
+    { name = "tidalapi", specifier = ">=0.9.0" },
 ]
 
 [package.metadata.requires-dev]
@@ -741,12 +741,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/cd/05/0a34433a064256a57
 wheels = [
     { url = "https://files.pythonhosted.org/packages/8e/37/efad0257dc6e593a18957422533ff0f87ede7c9c6ea010a2177d738fb82f/pure_eval-0.2.3-py3-none-any.whl", hash = "sha256:1db8e35b67b3d218d818ae653e27f06c3aa420901fa7b081ca98cbedc874e0d0", size = 11842, upload-time = "2024-07-21T12:58:20.04Z" },
 ]
-
-[[package]]
-name = "pyaes"
-version = "1.6.1"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/44/66/2c17bae31c906613795711fc78045c285048168919ace2220daa372c7d72/pyaes-1.6.1.tar.gz", hash = "sha256:02c1b1405c38d3c370b085fb952dd8bea3fadcee6411ad99f312cc129c536d8f", size = 28536, upload-time = "2017-09-20T21:17:54.23Z" }
 
 [[package]]
 name = "pycairo"
@@ -926,12 +920,6 @@ wheels = [
 ]
 
 [[package]]
-name = "ratelimit"
-version = "2.2.1"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/ab/38/ff60c8fc9e002d50d48822cc5095deb8ebbc5f91a6b8fdd9731c87a147c9/ratelimit-2.2.1.tar.gz", hash = "sha256:af8a9b64b821529aca09ebaf6d8d279100d766f19e90b5059ac6a718ca6dee42", size = 5251, upload-time = "2018-12-17T18:55:49.675Z" }
-
-[[package]]
 name = "requests"
 version = "2.33.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1015,20 +1003,17 @@ wheels = [
 
 [[package]]
 name = "tidalapi"
-version = "0.8.11"
+version = "0.9.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "isodate" },
     { name = "mpegdash" },
-    { name = "pyaes" },
     { name = "python-dateutil" },
-    { name = "ratelimit" },
     { name = "requests" },
-    { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/80/ab/5552d1ba6e4abb627a018cd14e3253fdf3dbfd28bba59f430401368f455a/tidalapi-0.8.11.tar.gz", hash = "sha256:c8dea8c382be37be12413665c8b81a516ecd6e97c0997a565f2ae1b21a2ed165", size = 58372, upload-time = "2026-01-19T19:34:36.899Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a9/ac/8cecf0ee2c8497254a60cabffff6d699d63d16b3081c5876ac6052985bb7/tidalapi-0.9.0.tar.gz", hash = "sha256:b06ef945ee470bb180b3c474cc4cbb390796c94df475775545948f42061f4e26", size = 64059, upload-time = "2026-12-07T19:53:15.222Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a0/dc/11ae1f4150754e82234a56ed4d94d5c326022502ce3f1e6e214f569c5c3e/tidalapi-0.8.11-py3-none-any.whl", hash = "sha256:1ed2485bb4634907afc434163fba22dc8a323d90cc92306973ab68bcdfef5c54", size = 64279, upload-time = "2026-01-19T19:34:35.501Z" },
+    { url = "https://files.pythonhosted.org/packages/ce/04/94d3932902edb9fe849659397e0d3a8aefab53eee800235e98bd2df4bc56/tidalapi-0.9.0-py3-none-any.whl", hash = "sha256:b673fe04ab0cc334197f2419e54b888e571bbc45850132fccd70779d196334cc", size = 69003, upload-time = "2026-12-07T19:53:16.38Z" },
 ]
 
 [[package]]

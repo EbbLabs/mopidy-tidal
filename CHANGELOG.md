@@ -1,6 +1,6 @@
 # Changelog
 
-#### v0.3.14rc1
+#### v0.3.14
 
 - Improve caching of artworks *by [2tefan](https://github.com/2tefan)*
 - Playback proxy *by [2e0byo](https://github.com/2e0byo)*
@@ -9,7 +9,7 @@
 - Bugfix: Don't fail browsing, lookups, artwork or playback while TIDAL rate limits requests; log a warning instead
 - Bugfix: Handle tracks and albums that TIDAL returns without an artist
 - Bugfix: The login placeholder shown before logging in works with Mopidy 4
-- tidalapi version bump to v0.8.11
+- tidalapi version bump to v0.9.0
 
 #### v0.3.13
 

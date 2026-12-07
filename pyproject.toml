@@ -1,6 +1,6 @@
 [project]
 name = "mopidy-tidal"
-version = "0.3.14rc1"
+version = "0.3.14"
 description = "Mopidy Extension for Tidal music service integration."
 readme = "README.md"
 license = "Apache-2.0"
@@ -23,7 +23,7 @@ classifiers = [
 
 dependencies = [
     "Mopidy>=3.0",
-    "tidalapi>=0.8.11",
+    "tidalapi>=0.9.0",
 ]
 
 [project.urls]
