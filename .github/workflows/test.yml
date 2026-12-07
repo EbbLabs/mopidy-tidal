@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.12", "3.13", "3.14"]
+        python-version: ["3.13", "3.14"]
       # Run all the matrix jobs, even if one fails.
       fail-fast: false
 
@@ -24,6 +24,12 @@ jobs:
           python-version: ${{ matrix.python-version }}
           enable-cache: true
           cache-suffix: ${{ matrix.python-version }}
+
+      # Mopidy 4 depends on PyGObject, which is built from source
+      - name: Install build dependencies
+        run: |
+          sudo apt update
+          sudo apt install libcairo2-dev libgirepository-2.0-dev
 
       - name: Install mopidy-tidal
         run: |

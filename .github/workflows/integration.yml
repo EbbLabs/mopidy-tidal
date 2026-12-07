@@ -10,37 +10,10 @@ on:
 
 jobs:
   test:
-    # Mopidy 3.x calls GLib.unix_signal_add, which the GLib on ubuntu-26.04
-    # (now ubuntu-latest) no longer provides, so Mopidy crashes on startup.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     strategy:
       matrix:
-        versions:
-          -
-            python: 3.12
-            mopidy: 3.3
-          -
-            python: 3.13
-            mopidy: 3.3
-          -
-            python: 3.14
-            mopidy: 3.3
-          -
-            python: 3.12
-            mopidy: 3.4
-          -
-            python: 3.13
-            mopidy: 3.4
-          -
-            python: 3.14
-            mopidy: 3.4
-          # mopidy latest requires a gstreamer not yet in ubuntu; disabling for now.
-          # -
-          #   python: 3.13
-          #   mopidy: git
-          # -
-          #   python: 3.14
-          #   mopidy: git
+        python: ["3.13", "3.14"]
       # Run all the matrix jobs, even if one fails.
       fail-fast: false
 
@@ -50,14 +23,16 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@v5
         with:
-          python-version: ${{ matrix.versions.python }}
+          python-version: ${{ matrix.python }}
           enable-cache: true
-          cache-suffix: ${{ matrix.versions.python }}-${{ matrix.versions.mopidy }}
+          cache-suffix: ${{ matrix.python }}
 
-      - name: Install Mopidy system-wide
+      # GStreamer and the libraries to build PyGObject. Mopidy itself comes from
+      # uv.lock, so the distribution's Mopidy package isn't installed.
+      - name: Install system dependencies
         run: |
           sudo apt update
-          sudo apt install mopidy libgirepository1.0-dev mpc \
+          sudo apt install libgirepository1.0-dev mpc \
             build-essential python3-dev python3-pip \
             gir1.2-gst-plugins-base-1.0 \
             gir1.2-gstreamer-1.0 \
@@ -68,22 +43,10 @@ jobs:
             libgirepository-2.0-dev \
             python3-gst-1.0
 
-      - name: Correct mopidy version
-        run: |
-          if [ ${{ matrix.versions.mopidy }} != "git" ]
-          then
-            uv add mopidy==${{ matrix.versions.mopidy }}
-          else
-            # TODO remove when we update our bound
-            sed -i 's/requires-python.*/requires-python = ">=3.13"/' pyproject.toml
-            uv lock
-            uv add "mopidy @ git+https://github.com/mopidy/mopidy.git"
-          fi
-          uv pip show mopidy
-
       - name: Install mopidy-tidal
         run: |
           uv sync --group complete
+          uv pip show mopidy
 
       - name: Integration test
         run: make integration-test
