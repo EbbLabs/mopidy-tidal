@@ -4,7 +4,7 @@ import logging
 
 from mopidy.models import Album, Artist, Playlist, Track
 
-from mopidy_tidal.helpers import is_available, to_timestamp
+from mopidy_tidal.helpers import is_available, to_timestamp, track_uri
 
 logger = logging.getLogger(__name__)
 
@@ -40,8 +40,11 @@ def create_mopidy_album(tidal_album, artists):
         pass
     elif tidal_album.artists:
         artists = [create_mopidy_artist(artist) for artist in tidal_album.artists]
-    else:
+    elif tidal_album.artist:
         artists = [create_mopidy_artist(tidal_album.artist)]
+    else:
+        # TIDAL returned the album without any artist
+        artists = []
 
     return Album(
         uri="tidal:album:" + str(tidal_album.id),
@@ -56,14 +59,15 @@ def create_mopidy_tracks(tidal_tracks):
 
 
 def create_mopidy_track(artist, album, tidal_track):
-    uri = "tidal:track:{0}:{1}:{2}".format(
-        tidal_track.artist.id, tidal_track.album.id, tidal_track.id
-    )
+    uri = track_uri(tidal_track)
     if artist is None:
         if tidal_track.artists:
             artist = [create_mopidy_artist(artist) for artist in tidal_track.artists]
-        else:
+        elif tidal_track.artist:
             artist = [create_mopidy_artist(tidal_track.artist)]
+        else:
+            # TIDAL returned the track without any artist
+            artist = []
     if album is None:
         album = create_mopidy_album(tidal_track.album, None)
 

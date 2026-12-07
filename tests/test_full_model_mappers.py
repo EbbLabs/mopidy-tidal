@@ -2,7 +2,11 @@ from datetime import datetime
 
 import mopidy.models as mopidy_models
 
-from mopidy_tidal.full_models_mappers import create_mopidy_album, create_mopidy_artist
+from mopidy_tidal.full_models_mappers import (
+    create_mopidy_album,
+    create_mopidy_artist,
+    create_mopidy_track,
+)
 
 
 class TestCreateMopidyArtist:
@@ -99,3 +103,24 @@ def test_mix_playlist_skips_unavailable_tracks(tidal_tracks):
     playlist = create_mopidy_mix_playlist(mix)
 
     assert [t.uri for t in playlist.tracks] == [t.uri for t in tidal_tracks[1:]]
+
+
+def test_track_without_artist(make_tidal_track, make_tidal_album):
+    album = make_tidal_album(name="Alby", id=7)
+    track = make_tidal_track(name="Tracky", id=12, artist=album.artist, album=album)
+    # As tidalapi >= 0.9.0 parses a track that TIDAL returns without artists
+    track.artist = None
+    track.artists = []
+
+    mopidy_track = create_mopidy_track(None, None, track)
+
+    assert mopidy_track.uri == "tidal:track:0:7:12"
+    assert mopidy_track.artists == frozenset()
+
+
+def test_album_without_artist(make_tidal_album):
+    album = make_tidal_album(name="Alby", id=7)
+    album.artist = None
+    album.artists = []
+
+    assert create_mopidy_album(album, None).artists == frozenset()

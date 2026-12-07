@@ -38,3 +38,28 @@ def test_create_tracks_keeps_items_without_availability(tidal_tracks):
     item.name = "No flag"
 
     assert len(rmm.create_tracks([item])) == 1
+
+
+def test_create_track_without_artist(tidal_tracks):
+    track = tidal_tracks[0]
+    track.artist = None
+    track.artists = []
+
+    ref = rmm.create_track(track)
+
+    assert ref.uri == f"tidal:track:0:{track.album.id}:{track.id}"
+
+
+def test_mixed_album_entry_names_the_artist(make_tidal_album, make_tidal_artist):
+    album = make_tidal_album(
+        name="Alby", id=7, artist=make_tidal_artist(name="Arty", id=6)
+    )
+
+    assert rmm.create_mixed_entry(album).name == "Alby (Arty)"
+
+
+def test_mixed_album_entry_without_artist(make_tidal_album):
+    album = make_tidal_album(name="Alby", id=7)
+    album.artist = None
+
+    assert rmm.create_mixed_entry(album).name == "Alby"

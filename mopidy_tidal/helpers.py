@@ -6,6 +6,15 @@ from tidalapi.exceptions import AbuseDetected, TidalBackoffError, TooManyRequest
 #: callers log them and return an empty result instead of failing the whole operation.
 RATE_LIMIT_ERRORS = (TooManyRequests, TidalBackoffError, AbuseDetected)
 
+#: Artist id used in the URI of a track that TIDAL returns without any artist. Only
+#: the album and track ids of a track URI are ever read back.
+UNKNOWN_ARTIST_ID = "0"
+
+
+def track_uri(tidal_track) -> str:
+    artist_id = tidal_track.artist.id if tidal_track.artist else UNKNOWN_ARTIST_ID
+    return f"tidal:track:{artist_id}:{tidal_track.album.id}:{tidal_track.id}"
+
 
 def to_timestamp(dt):
     if not dt:
