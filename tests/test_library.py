@@ -1,7 +1,7 @@
 import pytest
 from mopidy.models import Album, Artist, Image, Ref, SearchResult, Track
 from requests import HTTPError
-from tidalapi.exceptions import TooManyRequests
+from tidalapi.exceptions import AbuseDetected, TidalBackoffError, TooManyRequests
 from tidalapi.playlist import Playlist
 
 from mopidy_tidal.library import ObjectNotFound, TidalLibraryProvider
@@ -718,3 +718,39 @@ class TestUnavailableTracks:
         assert [t.uri for t in res] == [
             t.uri for i, t in enumerate(tidal_tracks) if i != 1
         ]
+
+
+RATE_LIMIT_ERRORS = [
+    TooManyRequests(),
+    TidalBackoffError(30, "rate limited (HTTP 429)"),
+    AbuseDetected(),
+]
+
+
+class TestRateLimitErrors:
+    @pytest.mark.parametrize("error", RATE_LIMIT_ERRORS)
+    def test_browse_returns_empty_list(self, library_provider, session, error):
+        session.album.side_effect = error
+
+        assert library_provider.browse("tidal:album:1") == []
+
+    @pytest.mark.parametrize("error", RATE_LIMIT_ERRORS)
+    def test_get_images_returns_no_images(self, library_provider, backend, error):
+        backend.session.album.side_effect = error
+
+        assert library_provider.get_images(["tidal:album:1"]) == {}
+
+    @pytest.mark.parametrize("error", RATE_LIMIT_ERRORS)
+    def test_lookup_of_track_returns_no_tracks(self, library_provider, session, error):
+        session.album.side_effect = error
+
+        assert library_provider.lookup("tidal:track:1:2:3") == []
+
+    @pytest.mark.parametrize("error", RATE_LIMIT_ERRORS)
+    def test_lookup_logs_and_skips_the_uri(
+        self, library_provider, session, error, caplog
+    ):
+        session.track.side_effect = error
+
+        assert library_provider.lookup("tidal:track:3") == []
+        assert "while TIDAL limits requests" in caplog.text

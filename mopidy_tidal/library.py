@@ -8,10 +8,10 @@ from typing import TYPE_CHECKING, Any, List, Optional, Tuple, Union
 from mopidy import backend, models
 from mopidy.models import Image, Ref, SearchResult, Track
 from requests.exceptions import HTTPError
-from tidalapi.exceptions import ObjectNotFound, TooManyRequests
+from tidalapi.exceptions import ObjectNotFound
 
 from mopidy_tidal import full_models_mappers, ref_models_mappers
-from mopidy_tidal.helpers import is_available
+from mopidy_tidal.helpers import RATE_LIMIT_ERRORS, is_available
 from mopidy_tidal.login_hack import login_hack
 from mopidy_tidal.lru_cache import LruCache
 from mopidy_tidal.playlists import PlaylistMetadataCache
@@ -139,7 +139,7 @@ class ImagesGetter:
         except (AssertionError, AttributeError, ObjectNotFound) as err:
             logger.error("%s when processing URI %r: %s", type(err), uri, err)
             return uri, []
-        except (HTTPError, TooManyRequests) as err:
+        except (HTTPError, *RATE_LIMIT_ERRORS) as err:
             logger.error("%s when processing URI %r: %s", type(err), uri, err)
             return uri, []
 
@@ -355,6 +355,11 @@ class TidalLibraryProvider(backend.LibraryProvider):
         except ValueError:
             logger.exception("Unable to parse uri '%s' for browse.", uri)
             return []
+        except RATE_LIMIT_ERRORS as err:
+            logger.warning(
+                "Unable to browse '%s' while TIDAL limits requests: %s", uri, err
+            )
+            return []
         except HTTPError:
             logger.exception("Unable to retrieve object from uri '%s'", uri)
             return []
@@ -445,6 +450,10 @@ class TidalLibraryProvider(backend.LibraryProvider):
                     tracks += data.tracks
                 else:
                     tracks += data if hasattr(data, "__iter__") else [data]
+            except RATE_LIMIT_ERRORS as err:
+                logger.warning(
+                    "Unable to look up %r while TIDAL limits requests: %s", uri, err
+                )
             except HTTPError as err:
                 logger.error("%s when processing URI %r: %s", type(err), uri, err)
 
@@ -540,8 +549,10 @@ class TidalLibraryProvider(backend.LibraryProvider):
         except ObjectNotFound:
             logger.warning("No such album: %s", album_id)
             tracks = []
-        except TooManyRequests:
-            logger.warning("TooManyRequests when fetching album tracks: %s", album_id)
+        except RATE_LIMIT_ERRORS as err:
+            logger.warning(
+                "%s when fetching album tracks: %s", type(err).__name__, album_id
+            )
             tracks = []
 
         # If album is unavailable, no tracks will be returned

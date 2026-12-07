@@ -6,7 +6,7 @@ from mopidy.models import Ref
 from tidalapi import Album, Artist, Mix, Playlist, Track
 from tidalapi.mix import MixType
 
-from mopidy_tidal.helpers import is_available
+from mopidy_tidal.helpers import is_available, track_uri
 
 logger = logging.getLogger(__name__)
 
@@ -99,10 +99,10 @@ def create_mixed_entry(tidal_mixed):
             name=f"{tidal_mixed.title} ({tidal_mixed.sub_title})",
         )
     elif isinstance(tidal_mixed, Album):
-        return Ref.album(
-            uri="tidal:album:" + str(tidal_mixed.id),
-            name=f"{tidal_mixed.name} ({tidal_mixed.artist.name})",
-        )
+        name = tidal_mixed.name
+        if tidal_mixed.artist:
+            name = f"{name} ({tidal_mixed.artist.name})"
+        return Ref.album(uri="tidal:album:" + str(tidal_mixed.id), name=name)
     elif isinstance(tidal_mixed, Playlist):
         return Ref.playlist(
             uri="tidal:playlist:" + str(tidal_mixed.id),
@@ -167,7 +167,4 @@ def create_tracks(tidal_tracks):
 
 
 def create_track(tidal_track):
-    uri = "tidal:track:{0}:{1}:{2}".format(
-        tidal_track.artist.id, tidal_track.album.id, tidal_track.id
-    )
-    return Ref.track(uri=uri, name=tidal_track.name)
+    return Ref.track(uri=track_uri(tidal_track), name=tidal_track.name)

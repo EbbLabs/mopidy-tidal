@@ -1,6 +1,7 @@
 import logging
 
 import pytest
+from tidalapi.exceptions import AbuseDetected, TidalBackoffError, TooManyRequests
 from tidalapi.media import ManifestMimeType
 
 from mopidy_tidal.playback import TidalPlaybackProvider, as_stream, mpd_stream_info
@@ -134,3 +135,21 @@ def test_as_stream_of_mpd_without_stream_info_still_plays(mocker, caplog):
 def test_as_stream_without_mpd_manifest_fails(mocker):
     with pytest.raises(AttributeError):
         as_stream(_mpd_track(mocker, ""))
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        TooManyRequests(),
+        TidalBackoffError(30, "rate limited (HTTP 429)"),
+        AbuseDetected(),
+    ],
+)
+def test_translate_uri_while_rate_limited_is_none(playback, mocker, caplog, error):
+    tpp, session = playback
+    session.track.side_effect = error
+    as_stream = mocker.patch("mopidy_tidal.playback.as_stream")
+
+    assert tpp.translate_uri("tidal:track:1:2:3") is None
+    as_stream.assert_not_called()
+    assert "while TIDAL limits requests" in caplog.text
