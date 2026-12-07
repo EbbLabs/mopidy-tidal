@@ -112,7 +112,14 @@ class ObjectBuilder(Builder):
         )
 
     def ref_type(self):
-        return "directory" if self.schema.endswith("s") else self.schema
+        # Mopidy 4 rejects any type but album, artist, directory, playlist and track.
+        # Match what browsing the URI returns: mixes are playlists, and moods,
+        # genres, pages and the like are directories.
+        if self.schema == "mix":
+            return "playlist"
+        if self.schema in ("album", "artist", "playlist", "track"):
+            return self.schema
+        return "directory"
 
     def _login_uri(self) -> str:
         return self.uri if self.uri else f"tidal:{self.schema}:login"

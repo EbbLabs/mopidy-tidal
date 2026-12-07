@@ -43,9 +43,11 @@ class TestLibraryProviderMethods:
             ["album", "tidal:album:id"],
             ["artist", "tidal:artist:id"],
             ["playlist", "tidal:playlist:id"],
-            ["mood", "tidal:mood:id"],
-            ["genre", "tidal:genre:id"],
-            ["mix", "tidal:mix:id"],
+            ["directory", "tidal:mood:id"],
+            ["directory", "tidal:genre:id"],
+            ["playlist", "tidal:mix:id"],
+            ["directory", "tidal:home"],
+            ["directory", "tidal:page:pages/explore"],
         ],
     )
     def test_browse_triggers_login(self, type, uri, library_provider):
