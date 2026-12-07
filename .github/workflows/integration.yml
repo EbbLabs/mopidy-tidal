@@ -10,7 +10,9 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Mopidy 3.x calls GLib.unix_signal_add, which the GLib on ubuntu-26.04
+    # (now ubuntu-latest) no longer provides, so Mopidy crashes on startup.
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         versions:
