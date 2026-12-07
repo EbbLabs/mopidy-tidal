@@ -248,9 +248,11 @@ def match_structure(target_type, inner_type):
     """Return a type struture equivalent to the target but with the right inner type."""
     base_type = get_origin(target_type)
     if base_type is dict:
-        return base_type[get_args(target_type)[0], inner_type]
+        # Keep the structure of the values too, e.g. dict[str, list[Track]]
+        key_type, value_type = get_args(target_type)
+        return dict[key_type, match_structure(value_type, inner_type)]
     if base_type is list:
-        return base_type[inner_type]
+        return list[match_structure(get_args(target_type)[0], inner_type)]
     else:
         return inner_type
 

@@ -85,6 +85,24 @@ class TestLibraryProviderMethods:
             ]
         }
 
+    def test_library_lookup_many_triggers_login(self, library_provider):
+        backend, lp = library_provider
+        assert not backend.logged_in
+        assert not backend.logging_in
+
+        result = lp.lookup_many(["tidal:track:uri"])
+
+        assert not backend.logged_in
+        assert backend.logging_in
+        assert result == {
+            "tidal:track:uri": [
+                Track(
+                    name="Please visit https://link.tidal/URI to log in.",
+                    uri="tidal:track:login",
+                )
+            ]
+        }
+
     def test_library_lookup_triggers_login(self, library_provider):
         backend, lp = library_provider
         assert not backend.logged_in

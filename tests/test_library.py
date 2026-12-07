@@ -754,3 +754,40 @@ class TestRateLimitErrors:
 
         assert library_provider.lookup("tidal:track:3") == []
         assert "while TIDAL limits requests" in caplog.text
+
+
+class TestLookupMany:
+    def test_returns_the_tracks_of_each_uri(
+        self, library_provider, session, mocker, tidal_tracks
+    ):
+        albums = {"1": tidal_tracks[:1], "2": tidal_tracks[1:]}
+        session.album.side_effect = lambda album_id: mocker.Mock(
+            **{"tracks.return_value": albums[album_id]}
+        )
+
+        result = library_provider.lookup_many(["tidal:album:1", "tidal:album:2"])
+
+        assert {uri: [t.uri for t in tracks] for uri, tracks in result.items()} == {
+            "tidal:album:1": [t.uri for t in tidal_tracks[:1]],
+            "tidal:album:2": [t.uri for t in tidal_tracks[1:]],
+        }
+
+    def test_cached_track_is_returned_as_one_track(
+        self, library_provider, session, mocker, tidal_tracks
+    ):
+        session.album.return_value = mocker.Mock(
+            **{"tracks.return_value": tidal_tracks}
+        )
+        uri = "tidal:track:0:1:0"
+
+        first = library_provider.lookup_many([uri])
+        second = library_provider.lookup_many([uri])
+
+        # Mopidy's models are iterable themselves, a cached track must not be
+        # unpacked into its fields
+        assert len(second[uri]) == 1
+        assert second == first
+        session.album.assert_called_once_with("1")
+
+    def test_uri_that_cannot_be_looked_up_has_no_tracks(self, library_provider):
+        assert library_provider.lookup_many(["tidal:mood:1"]) == {"tidal:mood:1": []}
