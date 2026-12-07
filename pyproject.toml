@@ -7,7 +7,7 @@ license = "Apache-2.0"
 authors = [
     { name = "Johannes Linde", email = "tehkillerbee@users.noreply.github.com" }
 ]
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 
 classifiers = [
     "Environment :: No Input/Output (Daemon)",
@@ -15,14 +15,13 @@ classifiers = [
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Topic :: Multimedia :: Sound/Audio :: Players",
 ]
 
 dependencies = [
-    "Mopidy>=3.0",
+    "Mopidy>=4.0",
     "tidalapi>=0.9.0",
 ]
 
@@ -47,22 +46,18 @@ dev = [
 ]
 
 complete = [
-    "pygobject>=3.44.1",
-    "mopidy-local>=3.2.1",
+    "pygobject>=3.50",
+    "mopidy-local>=4.0",
     "mopidy-iris>=3.66.1",
-    "mopidy-mpd>=3.3",
+    "mopidy-mpd>=4.0",
 ]
 
 [project.entry-points."mopidy.ext"]
 tidal = "mopidy_tidal:Extension"
 
 [build-system]
-requires = ["uv_build>=0.9"]
+requires = ["uv_build>=0.9,<0.14"]
 build-backend = "uv_build"
-
-[tool.uv]
-# Mopidy 3.x imports pkg_resources, which setuptools 82 and later no longer ship.
-constraint-dependencies = ["setuptools<82"]
 
 [tool.uv.build-backend]
 module-root = ""
