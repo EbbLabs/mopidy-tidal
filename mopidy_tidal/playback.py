@@ -9,7 +9,7 @@ from login_hack import speak_login_hack
 from tidalapi.exceptions import URLNotAvailable
 
 from mopidy_tidal.gstreamer_proxy import cache
-from mopidy_tidal.helpers import is_available
+from mopidy_tidal.helpers import RATE_LIMIT_ERRORS, is_available
 
 if TYPE_CHECKING:  # pragma: no cover
     from mopidy_tidal.backend import TidalBackend
@@ -111,6 +111,16 @@ class TidalPlaybackProvider(backend.PlaybackProvider):
     def translate_uri(self, uri) -> Optional[str]:
         logger.info("TIDAL uri: %s", uri)
 
+        try:
+            return self._translate(uri)
+        except RATE_LIMIT_ERRORS as err:
+            # Like an unavailable track: Mopidy marks it unplayable and moves on
+            logger.warning(
+                "Unable to play %s while TIDAL limits requests: %s", uri, err
+            )
+            return None
+
+    def _translate(self, uri: str) -> Optional[str]:
         proxy = self.backend.playback_cache_for(uri)
         id = cache.TidalID(uri) if proxy else None
         if proxy and (entry := proxy.cache.lookup_entry(id)):
