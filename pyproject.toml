@@ -69,6 +69,8 @@ markers = [
 filterwarnings = [
     "error::DeprecationWarning:mopidy[.*]",
     "error::PendingDeprecationWarning:mopidy[.*]",
+    # Mopidy 4 deprecates its own date types and warns about them when imported
+    "ignore:Use ReleaseDate instead:DeprecationWarning:mopidy.types",
 ]
 addopts = "--cov=mopidy_tidal --cov-branch --cov-report=term-missing --cov-report=html"
 testpaths = ["tests"]
